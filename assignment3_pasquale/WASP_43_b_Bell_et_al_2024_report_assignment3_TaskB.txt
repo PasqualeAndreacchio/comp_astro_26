@@ -1,0 +1,60 @@
+WASP-43 b — Assignment 3, Task B Report
+=======================================
+
+1. Reference & Dataset
+----------------------
+- Planet: WASP-43 b (same target as Assignment 2, Task A)
+- Article: Bell, T. J., Crouzet, N., Cubillos, P. E., Kreidberg, L., Piette, A. A. A., et al. (2024),
+  "Nightside clouds and disequilibrium chemistry on the hot Jupiter WASP-43b",
+  Nature Astronomy, 8, 879–898 (Bibcode: 2024NatAs...8..879B)
+- Facility / Instrument: JWST / Mid-Infrared Instrument (MIRI) Low-Resolution Spectroscopy (LRS), DD-ERS Program 1366
+- Archive Source: NASA Exoplanet Archive Atmospheric Spectroscopy Table (DOI: 10.26133/NEA36, spec_path: 12/11/95/09/WASP_43_b_3.11469_5377_2.tbl, Eureka! Pipeline v1) & official Bell et al. (2024) Zenodo release (DOI: 10.5281/zenodo.10525170)
+- Saved Spectrum: assignment3_pasquale/WASP_43_b_spectrum_assignment3_taskB.dat (14 bins, 5.25–11.75 um, fractional (Rp/Rs)^2 and symmetrized 1-sigma uncertainty)
+- Saved Plot: assignment3_pasquale/WASP_43_b_spectrum_assignment3.png
+
+2. Physical Parameters of the Star and Planet (adopted in Bell et al. 2024 / Bonomo et al. 2017)
+-----------------------------------------------------------------------------------------------
+Star (WASP-43, K7V):
+- Effective temperature (T_eff): 4520 K
+- Radius (R_s):                  0.667 R_sun
+- Mass (M_s):                    0.717 M_sun
+- Distance (d):                  86.7 pc
+
+Planet (WASP-43 b, tidally locked hot Jupiter):
+- Radius (R_p):                  1.036 R_J
+- Mass (M_p):                    2.05 M_J
+- Orbital period (P):            0.81347406 days
+- Semi-major axis (a / R_s):     4.8823 (a = 0.0153 AU)
+- Orbital inclination (i):       82.27 deg
+- Eccentricity (e):              0.0 (fixed)
+- Radius ratio (R_p / R_s):      ~0.1577 (mean MIRI transit depth (Rp/Rs)^2 = 0.02477)
+
+3. Atmospheric Thermal Structure, Clouds & Chemistry Reported in Bell et al. (2024)
+-----------------------------------------------------------------------------------
+Thermal structure & clouds:
+- Large day–night brightness temperature contrast:
+  * Dayside brightness temperature:   1524 +/- 35 K (consistent with clear/cloud-free atmosphere above the MIRI photosphere)
+  * Nightside brightness temperature:  863 +/- 23 K (strongly indicates thick high-altitude clouds becoming optically thick at P > ~100 mbar)
+- Strong eastward equatorial jet / zonal winds redistribute heat and chemical species across the terminators.
+
+Atmospheric chemistry (phase-resolved retrievals: Hydra, NEMESIS, Pyrat Bay, PLATON, SCARLET):
+- H2O (Water):
+  * Robustly detected across all orbital phases (dayside, terminators, and nightside).
+  * Free-chemistry retrieved log10(VMR_H2O) medians across phases:
+    - Hydra:     -3.56 to -3.02 (typical 1-sigma +/- 1.0–1.5 dex)
+    - NEMESIS:   -4.36 to -2.07
+    - Pyrat Bay: -2.50 to -2.05
+    - Consistent with near-solar to modestly super-solar metallicity.
+- CH4 (Methane):
+  * Not detected at any orbital phase, including the cool (~863 K) nightside where thermochemical equilibrium predicts strong CH4 absorption at 7–8 um.
+  * 2-sigma (95%) upper limits on nightside/phase-0.00 CH4 abundance: 1–6 ppm
+    (log10(VMR_CH4) < -5.91 in Hydra, < -6.00 in NEMESIS, < -5.26 in Pyrat Bay).
+  * Provides direct evidence for transport-induced disequilibrium chemistry (horizontal quenching by rapid zonal winds preventing CO -> CH4 conversion on the nightside).
+- CO & CO2:
+  * Carbon remains predominantly in CO (and CO2) rather than converting to CH4 due to horizontal disequilibrium quenching; MIRI LRS (5–12 um) primarily constrains H2O and CH4 directly.
+
+4. Observed Transmission Spectrum Summary (5.25–11.75 um, 14 bins)
+------------------------------------------------------------------
+- Wavelength range: 5.25 – 11.75 um (0.5 um bin width)
+- Transit depth (Rp/Rs)^2 range: 0.024033 – 0.025053 (24,033 – 25,053 ppm)
+- Uncertainty range: 7.42e-05 – 4.698e-04 (74 – 470 ppm, increasing toward longer MIRI wavelengths)

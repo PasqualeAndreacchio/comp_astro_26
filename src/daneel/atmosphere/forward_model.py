@@ -345,10 +345,13 @@ class ForwardModel:
         ax.plot(self.wavelength, depth_pct, color="#005F73", lw=0.9, label="TauREx forward model")
         ax.set_xscale("log")
         wl_min, wl_max = float(self.wavelength.min()), float(self.wavelength.max())
-        ticks = [t for t in (0.5, 1, 2, 3, 5, 8, 10, 14, 20) if wl_min <= t <= wl_max]
+        ticks = [t for t in (0.5, 1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 14, 20) if wl_min <= t <= wl_max]
+        if len(ticks) > 9:
+            ticks = [t for t in (0.5, 1, 2, 3, 5, 8, 10, 14, 20) if wl_min <= t <= wl_max]
         if ticks:
             ax.set_xticks(ticks)
         ax.xaxis.set_major_formatter(plt.ScalarFormatter())
+        ax.xaxis.set_minor_formatter(plt.NullFormatter())
         ax.set_xlabel(r"Wavelength ($\mu$m)", fontsize=11, color="#1E293B")
         ax.set_ylabel(r"Transit Depth $(R_p / R_s)^2$ (%)", fontsize=11, color="#1E293B")
         ax.set_title("Transmission Spectrum (TauREx 3)", fontsize=12, fontweight="bold", color="#0F172A", pad=10)
@@ -358,9 +361,31 @@ class ForwardModel:
         ax.spines["left"].set_color("#94A3B8")
         ax.spines["bottom"].set_color("#94A3B8")
         ax.grid(True, which="both", ls="--", color="#E2E8F0", alpha=0.8)
-        ax.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1")
 
-        # Annotate temperature and active gas abundances
+        # Dynamically pick the two emptiest corners for legend and parameter box
+        log_wl = np.log10(self.wavelength)
+        x_norm = (log_wl - log_wl.min()) / max(log_wl.max() - log_wl.min(), 1e-12)
+        y_lo, y_hi = ax.get_ylim()
+        y_norm = (depth_pct - y_lo) / max(y_hi - y_lo, 1e-12)
+        corners = [
+            ("upper left", (0.0, 0.32, 0.72, 1.0), (0.02, 0.96, "left", "top")),
+            ("upper right", (0.68, 1.0, 0.72, 1.0), (0.98, 0.96, "right", "top")),
+            ("lower right", (0.68, 1.0, 0.0, 0.28), (0.98, 0.04, "right", "bottom")),
+            ("lower left", (0.0, 0.32, 0.0, 0.28), (0.02, 0.04, "left", "bottom")),
+        ]
+        scored = []
+        for loc, (x0, x1, y0, y1), anchor in corners:
+            in_box = int(np.sum((x_norm >= x0) & (x_norm <= x1) & (y_norm >= y0) & (y_norm <= y1)))
+            cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+            min_dist = float(np.min(np.hypot(x_norm - cx, y_norm - cy)))
+            scored.append((in_box, -min_dist, loc, anchor))
+        scored.sort()
+        legend_loc = scored[0][2]
+        box_x, box_y, box_ha, box_va = scored[1][3]
+
+        ax.legend(loc=legend_loc, frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1")
+
+        # Annotate temperature and active gas abundances in the second emptiest corner
         temp_cfg = self.config.get("temperature", {})
         gases = self.config.get("chemistry", {}).get("gases") or {}
         lines = []
@@ -371,12 +396,12 @@ class ForwardModel:
                 lines.append(f"{mol} = {float(val):.2e}")
         if lines:
             ax.text(
-                0.98,
-                0.04,
+                box_x,
+                box_y,
                 "\n".join(lines),
                 transform=ax.transAxes,
-                ha="right",
-                va="bottom",
+                ha=box_ha,
+                va=box_va,
                 fontsize=9,
                 color="#1E293B",
                 bbox={"boxstyle": "round,pad=0.45", "facecolor": "#FFFFFF", "edgecolor": "#CBD5E1", "alpha": 0.95},

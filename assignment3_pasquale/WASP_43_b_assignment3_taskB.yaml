@@ -1,0 +1,60 @@
+# Assignment 3 — Task B: WASP-43 b JWST MIRI LRS (Bell et al. 2024, Nature Astronomy 8, 879)
+# Physical parameters: Bell et al. (2024) / Bonomo et al. (2017)
+
+atmosphere:
+  opacity:
+    xsec_path: "TauREx/xsec/"
+    cia_path: "TauREx/cia/"
+
+  observation:
+    spectrum_file: "assignment3_pasquale/WASP_43_b_spectrum_assignment3_taskB.dat"
+
+  star:
+    temperature: 4520.0   # Stellar effective temperature [K]
+    radius: 0.667         # Stellar radius [R_sun]
+    mass: 0.717           # Stellar mass [M_sun]
+    distance: 86.7        # System distance [pc]
+
+  planet:
+    planet_radius: 1.036          # Planet radius [R_J]
+    planet_mass: 2.05             # Planet mass [M_J]
+    planet_distance: 0.0153       # Semi-major axis [AU]
+    orbital_period: 0.81347406    # Orbital period [days]
+    impact_param: 0.656           # Transit impact parameter (a/Rs * cos(82.27 deg))
+
+  temperature:
+    profile: "isothermal"
+    T: 1440.0  # Equilibrium temperature [K] (dayside 1524 K, nightside 863 K)
+
+  chemistry:
+    fill_gases: ["H2", "He"]
+    ratio: 0.172
+    gases:
+      H2O: 3.0e-04   # Detected across all phases (~10^-3.5 in Hydra)
+      CH4: 1.0e-06   # Non-detection (2-sigma upper limit 1-6 ppm)
+      CO2: 1.0e-05   # Reference trace abundance
+      CO:  1.0e-04   # Reference trace abundance
+
+  pressure:
+    atm_min_pressure: 1.0e-2  # Top of atmosphere [Pa]
+    atm_max_pressure: 1.0e6   # Bottom of atmosphere [Pa]
+    nlayers: 100
+
+  contributions:
+    absorption: true
+    cia_pairs: ["H2-H2", "H2-He"]
+    rayleigh: true
+    clouds_pressure: null
+
+  binning:
+    wavelength_min: 5.25
+    wavelength_max: 11.75
+    n_bins: 14
+
+  output:
+    spectrum_file: "assignment3_pasquale/WASP_43_b_assignment3_taskB_model.dat"
+    plot_file: "assignment3_pasquale/WASP_43_b_assignment3_taskB_model.png"
+    uncertainty: 1.0e-5
+
+  logging:
+    level: "INFO"
