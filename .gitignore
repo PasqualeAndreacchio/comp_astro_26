@@ -177,3 +177,6 @@ tess_data.csv
 # Graphify
 .agents/
 graphify-out/
+
+# Taurex
+TauREx/

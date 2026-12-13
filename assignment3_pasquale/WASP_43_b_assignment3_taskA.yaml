@@ -1,0 +1,52 @@
+# Assignment 3 — Task A: WASP-43 b transmission forward model parameters
+# Planetary & stellar parameters: NASA Exoplanet Archive (consistent with examples/WASP43-B.yaml)
+
+atmosphere:
+  opacity:
+    xsec_path: "TauREx/xsec/"  # Set to local TauREx cross-section directory
+    cia_path: "TauREx/cia/"   # Set to local TauREx CIA directory
+
+  star:
+    temperature: 4520.0   # Stellar effective temperature [K]
+    radius: 0.667         # Stellar radius [R_sun]
+    mass: 0.717           # Stellar mass [M_sun]
+    distance: 86.7        # System distance [pc]
+
+  planet:
+    planet_radius: 1.036        # Planet radius [R_J]
+    planet_mass: 2.05           # Planet mass [M_J]
+    planet_distance: 0.0153     # Semi-major axis [AU]
+    orbital_period: 0.81347753  # Orbital period [days]
+    impact_param: 0.650         # Transit impact parameter
+
+  temperature:
+    profile: "isothermal"
+    T: 1440.0  # Equilibrium temperature [K]
+
+  chemistry:
+    fill_gases: ["H2", "He"]
+    ratio: 0.172
+    gases:
+      H2O: 3e-04
+      CH4: 1e-06
+      CO2: 2e-01
+      CO: 1e-05
+
+  pressure:
+    atm_min_pressure: 1.0e-2  # Top of atmosphere [Pa]
+    atm_max_pressure: 1.0e6   # Bottom of atmosphere [Pa]
+    nlayers: 100
+
+  contributions:
+    absorption: true
+    cia_pairs: ["H2-H2", "H2-He"]
+    rayleigh: true
+    clouds_pressure: null
+
+  output:
+    spectrum_file: "assignment3_pasquale/WASP_43_b_assignment3_taskA_spectrum.dat"
+    plot_file: "assignment3_pasquale/WASP_43_b_assignment3_taskA_spectrum.png"
+    uncertainty: 1.0e-5  # 10 ppm in fractional transit depth (Rp/Rs)^2
+
+  logging:
+    level: "INFO"

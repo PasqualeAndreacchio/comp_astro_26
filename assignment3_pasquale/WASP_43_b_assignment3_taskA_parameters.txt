@@ -1,0 +1,39 @@
+WASP-43 b — Assignment 3, Task A Forward Model Parameters
+
+Star (BlackbodyStar):
+- Effective temperature (T_eff): 4520.0 K
+- Radius (R_s): 0.667 R_sun
+- Mass (M_s): 0.717 M_sun
+- Distance: 86.7 pc
+
+Planet:
+- Radius (R_p): 1.036 R_J
+- Mass (M_p): 2.05 M_J
+- Semi-major axis (a): 0.0153 AU
+- Orbital period (P): 0.81347753 days
+- Impact parameter (b): 0.650
+
+Atmosphere & Temperature Profile:
+- Temperature profile: Isothermal, T = 1440.0 K
+- Pressure grid: 1.0e-2 Pa to 1.0e6 Pa (100 layers)
+- Fill gases: H2, He (He/H2 ratio = 0.172)
+
+Active Trace Gases (Volume Mixing Ratios):
+- H2O: 3.0e-04
+- CH4: 1.0e-06
+- CO2: 2.0e-01
+- CO:  1.0e-05
+
+Radiative Contributions:
+- Molecular absorption: enabled (H2O, CH4, CO2, CO)
+- Collision-Induced Absorption (H2-H2, H2-He)
+- Rayleigh scattering: enabled
+- Clouds: none
+
+Output Files & Spectrum Summary:
+- Spectrum (.dat): assignment3_pasquale/WASP_43_b_assignment3_taskA_spectrum.dat
+- Plot (.png):     assignment3_pasquale/WASP_43_b_assignment3_taskA_spectrum.png
+- Points:          24891 (native wavenumber grid)
+- Wavelength:      0.4000 - 14.0016 um
+- Transit depth:   (Rp/Rs)^2 in [0.025517, 0.025780] (mean = 0.025629)
+- Uncertainty:     1.0e-05 (10 ppm in fractional transit depth)
