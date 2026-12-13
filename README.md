@@ -35,7 +35,10 @@ comp_astro_26/
 ├── src/
 │   └── daneel/
 │       ├── __init__.py           # Package initialization and top-level exports
-│       ├── __main__.py           # CLI entry point (daneel -i ... -t / -d / --dream)
+│       ├── __main__.py           # CLI entry point (daneel -i ... -t / -d / -a / --dream)
+│       ├── atmosphere/           # Atmospheric forward modelling subpackage (TauREx 3)
+│       │   ├── __init__.py       # Exports ForwardModel
+│       │   └── forward_model.py  # ForwardModel (transmission spectra via TauREx 3)
 │       ├── detection/            # Transit modeling & ML detection subpackage
 │       │   ├── __init__.py       # Exports detectors and modeling functions
 │       │   ├── base.py           # BaseTransitDetector (abstract lifecycle & evaluation)
@@ -68,6 +71,7 @@ comp_astro_26/
 - **`daneel.detection.transit` & `transit_model`**: Analytical transit modeling routines. `transit.py` queries the NASA Exoplanet Archive TAP API to fetch physical parameters, generates transit light curves, and renders synchronized sky-plane transit animations. `transit_model.py` provides `batman`-based analytical modeling.
 - **`daneel.utils.utils`**: Shared helper functions supporting the pipeline: `setup_logging` (uniform application-wide logging), `deep_merge` (recursive dictionary merging), and `normalize_config` (flexible YAML normalization supporting nested, flat, or wrapped schemas).
 - **`daneel.dream` (`DreamGAN`)**: Generative Adversarial Network pipeline adapting DCGAN architectures to synthesize photometric transit light curves. It handles preprocessing (truncation of 2000-sample sequences to 1936 points and reshaping into $44\times 44$ images), robust dynamic range scaling, DCGAN training with one-sided label smoothing, 1D curve reconstruction, and publication-ready multi-panel visualization.
+- **`daneel.atmosphere.forward_model` (`ForwardModel`)**: Reusable TauREx 3 transmission forward model configured from YAML, `dict`, or `Parameters`. Configures `OpacityCache`/`CIACache`, builds `BlackbodyStar`, `Planet`, `Isothermal`/`Guillot2010` temperature profiles, `TaurexChemistry` with `ConstantGas` abundances, and `TransmissionModel` contributions (absorption, CIA, Rayleigh, optional clouds), supports optional `FluxBinner` binning, and saves 3-column spectra (wavelength in $\mu\text{m}$, transit depth $(R_p/R_s)^2$, and 10 ppm uncertainty).
 - **`daneel.parameters.parameters`**: Provides the `Parameters` class for YAML file loading, type validation, and sanitization.
 
 ## Usage
@@ -84,8 +88,8 @@ daneel -i <input_file> --transit [--output lightcurve.png]
 - `-t, --transit`: Generate a transit light curve from the YAML input
 - `-d, --detection [METHOD]`: Run exoplanet detection using specified classifier (`rf` for Random Forest, `cnn` for Convolutional Neural Network; default: `rf`)
 - `--dream`: Train the GAN and generate synthetic transit light curves using the YAML configuration
-- `-a, --atmosphere`: Reserved for the course atmosphere exercise
-- `-o, --output`: Output path for transit plot (default: `<slug>_light_curve.png`), evaluation report for detection, or synthetic transit plot for dream (default: `dream_synthetic_transits.png`)
+- `-a, --atmosphere [MODE]`: Run atmospheric characterisation (`model` for TauREx transmission forward model, default: `model`; `retrieve` reserved for retrieval)
+- `-o, --output`: Output path for transit plot (default: `<slug>_light_curve.png`), evaluation report for detection, synthetic transit plot for dream (default: `dream_synthetic_transits.png`), or spectrum `.dat` file for `-a model`
 
 ### Examples
 
@@ -123,8 +127,11 @@ daneel -i examples/params.yaml --dream
 # Run DreamGAN with custom output plot path
 daneel -i examples/dream.yaml --dream -o custom_synthetic_transits.png
 
-# Run atmospheric analysis
-daneel -i examples/params.yaml --atmosphere
+# Run atmospheric transmission forward model (saves 3-column spectrum)
+daneel -i params.yaml -a model
+
+# Customise output spectrum path
+daneel -i params.yaml -a model -o spectrum.dat
 ```
 
 ### Exoplanet Transit Detection (Random Forest)
@@ -485,6 +492,67 @@ While folding 1D time series into 2D grids enables the direct reuse of establish
 - **Small Sample Size ($N = 472$ Transits)**: Deep Convolutional GANs typically require tens of thousands of images (e.g., CelebA $>200{,}000$) to generalize well. Training on only 472 un-phased transit curves creates a high risk of discriminator memorization, mode collapse (producing near-identical curves), or elevated high-frequency noise.
 - **Training Instability**: Adversarial min-max optimization is inherently sensitive to hyperparameters (learning rates, batch size, normalization bounds). Small perturbations can cause the discriminator to overpower the generator early in training, stalling gradient updates.
 - **Absence of Physical Constraints**: The GAN optimizes purely statistical pixel distributions without enforcing physical laws of planetary transits (e.g., Keplerian orbital geometry, stellar limb darkening models, ingress/egress symmetry, or conservation of flux). Consequently, synthetic curves may exhibit non-astrophysical distortions unless constrained by physical analytical models (such as `batman`).
+
+### Atmospheric Forward Modelling (`daneel.atmosphere`)
+
+Daneel includes a reusable TauREx 3 transmission forward model in `daneel.atmosphere` (`ForwardModel`). It reads stellar, planetary, thermal, chemical, and output parameters from YAML and saves a 3-column transmission spectrum: wavelength ($\mu\text{m}$), transit depth $(R_p/R_s)^2$, and uncertainty (default $10^{-5}$, i.e. 10 ppm).
+
+#### CLI Usage
+
+```bash
+# Run forward model using output filename from parameters YAML
+daneel -i params.yaml -a model
+
+# Override output spectrum path
+daneel -i params.yaml -a model -o planet_spectrum.dat
+```
+
+#### Python API Usage
+
+```python
+from daneel.atmosphere import ForwardModel
+
+fm = ForwardModel(params="params.yaml")
+wavelength_um, transit_depth, uncertainty = fm.run()
+```
+
+#### YAML Parameter Structure
+
+```yaml
+atmosphere: # optional wrapper (top-level keys also supported)
+  opacity:
+    xsec_path: "/path/to/xsec"
+    cia_path: "/path/to/cia"
+  star:
+    temperature: 6065.0
+    radius: 1.155
+  planet:
+    planet_radius: 1.359
+    planet_mass: 0.69
+  temperature:
+    profile: "isothermal" # or "guillot2010"
+    T: 1450.0
+  chemistry:
+    fill_gases: ["H2", "He"]
+    ratio: 0.172
+    gases:
+      H2O: 1.0e-4
+      CH4: 1.0e-6
+      CO2: 1.0e-5
+      CO: 1.0e-4
+  pressure:
+    atm_min_pressure: 1.0e-2
+    atm_max_pressure: 1.0e6
+    nlayers: 100
+  contributions:
+    absorption: true
+    cia_pairs: ["H2-H2", "H2-He"]
+    rayleigh: true
+    clouds_pressure: null
+  output:
+    spectrum_file: "spectrum.dat"
+    uncertainty: 1.0e-5 # 10 ppm in fractional transit depth
+```
 
 ### Automated Transit Modelling & NASA Archive Integration
 

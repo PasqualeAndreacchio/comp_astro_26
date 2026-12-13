@@ -1,10 +1,10 @@
 import argparse
 from datetime import datetime, timezone
 
-from daneel.detection.random_forest import RandomForestDetection
+from daneel.atmosphere import ForwardModel
 from daneel.detection.cnn import CNNDetection
+from daneel.detection.random_forest import RandomForestDetection
 from daneel.detection.transit import run_for_planet
-
 from daneel.dream import DreamGAN
 
 
@@ -36,7 +36,15 @@ def main():
             "Example: -d rf  or  -d cnn"
         ),
     )
-    actions.add_argument("-a", "--atmosphere", action="store_true", help="Run atmospheric characterisation")
+    actions.add_argument(
+        "-a",
+        "--atmosphere",
+        dest="atmosphere",
+        nargs="?",
+        const="model",
+        default=None,
+        help="Run atmospheric characterisation ('model' for forward model, 'retrieve' for retrieval)",
+    )
     actions.add_argument(
         "--dream",
         action="store_true",
@@ -69,7 +77,17 @@ def main():
                 "Use '-d rf' (Random Forest) or '-d cnn' (Convolutional Neural Network)."
             )
     elif args.atmosphere:
-        parser.error("atmospheric characterisation is not implemented yet; use --transit")
+        mode = args.atmosphere.lower() if isinstance(args.atmosphere, str) else "model"
+        if mode == "model":
+            forward_model = ForwardModel(params=args.input_file)
+            forward_model.run(output_file=args.output)
+        elif mode == "retrieve":
+            parser.error("Atmospheric retrieval ('-a retrieve') is not implemented yet.")
+        else:
+            parser.error(
+                f"Atmospheric mode '{args.atmosphere}' is not supported. "
+                "Use '-a model' or '-a retrieve'."
+            )
     elif args.dream:
         dreamer = DreamGAN(params=args.input_file)
         dreamer.run(output_file=args.output)
