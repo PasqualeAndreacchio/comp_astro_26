@@ -21,7 +21,7 @@ Atmosphere & Temperature Profile:
 Active Trace Gases (Volume Mixing Ratios):
 - H2O: 3.0e-04
 - CH4: 1.0e-06
-- CO2: 2.0e-01
+- CO2: 2.0e-03
 - CO:  1.0e-05
 
 Radiative Contributions:

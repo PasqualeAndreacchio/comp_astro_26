@@ -29,7 +29,7 @@ atmosphere:
     gases:
       H2O: 3e-04
       CH4: 1e-06
-      CO2: 2e-01
+      CO2: 2e-03
       CO: 1e-05
 
   pressure:
